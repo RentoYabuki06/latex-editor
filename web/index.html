@@ -31,6 +31,7 @@
       <div class="bar">
         <span class="file-tab" data-icon="file"><span id="file-name"></span></span>
         <span class="pill" id="save-state"></span>
+        <button id="review-open" hidden title="AI などが加えた変更を確認する">変更を確認 <b></b></button>
       </div>
       <div class="toolbar" id="toolbar">
         <button data-cmd="undo" data-icon="undo" title="元に戻す"></button>
@@ -54,6 +55,18 @@
         <button id="keep-mine">自分の内容で上書き</button>
       </div>
       <div id="editor"></div>
+      <div id="review" hidden>
+        <div class="review-head">
+          <div id="review-list"></div>
+          <div class="review-actions">
+            <button class="primary" id="accept-file">このファイルを採用</button>
+            <button id="revert-file">このファイルを元に戻す</button>
+            <button class="ghost text" id="review-close">閉じる</button>
+          </div>
+          <span class="muted" id="review-note"></span>
+        </div>
+        <div id="review-diff"></div>
+      </div>
       <details id="problems"><summary>コンパイル結果 <span class="badge" id="error-count" hidden></span></summary><ul id="errors"></ul><pre id="log"></pre></details>
     </section>
 

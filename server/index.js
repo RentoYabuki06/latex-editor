@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import pty from 'node-pty';
 import { WebSocketServer } from 'ws';
 import { compile, pdfPath, texEnv } from './compile.js';
+import { createReview } from './review.js';
 import { HttpError, isIgnored, listFiles, readText, resolveInside, writeText } from './project.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -53,6 +54,7 @@ async function readJson(req) {
   }
 }
 
+const review = await createReview(root);
 let compiling = Promise.resolve();
 
 async function api(req, res, url) {
@@ -71,7 +73,13 @@ async function api(req, res, url) {
   if (route === 'PUT /api/file') {
     const { content, baseHash } = await readJson(req);
     if (typeof content !== 'string') throw new HttpError(400, 'content がありません');
-    return send(await writeText(root, rel, content, baseHash ?? null));
+    return send(await review.save(rel, () => writeText(root, rel, content, baseHash ?? null)));
+  }
+  if (route === 'GET /api/review') return send(await review.list());
+  if (route === 'GET /api/review/file') return send(await review.get(rel));
+  if (route === 'POST /api/review/file') {
+    await review.apply(rel, await readJson(req));
+    return send({ ok: true });
   }
   if (route === 'POST /api/compile') {
     const { main, force } = await readJson(req);
@@ -169,6 +177,7 @@ watch(root, { recursive: true }, (_type, filename) => {
   flush = setTimeout(() => {
     const message = JSON.stringify({ type: 'changed', paths: [...pending] });
     pending = new Set();
+    review.list().catch((err) => console.error(err));
     for (const ws of events.clients) ws.send(message);
   }, 200);
 });

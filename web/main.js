@@ -4,6 +4,7 @@ import { createEditor } from './editor.js';
 import { icon, mountIcons } from './icons.js';
 import { analyze } from './manuscript.js';
 import { createPreview } from './preview.js';
+import { createReviewPanel } from './review.js';
 import { createTerminals } from './terminal.js';
 
 const $ = (id) => document.getElementById(id);
@@ -17,6 +18,7 @@ const status = (target, message, isError = false) => {
 
 let info;
 let terminals;
+let review;
 
 const preview = createPreview($('pages'), {
   onPage: (text) => ($('page-info').textContent = text),
@@ -91,6 +93,7 @@ async function jump(path, line) {
 }
 
 async function openFile(path) {
+  if (!$('review').hidden) review.close();
   try {
     await editor.open(path);
   } catch (err) {
@@ -214,6 +217,7 @@ function watchChanges() {
   ws.onmessage = async () => {
     await refreshFiles();
     await editor.syncFromDisk();
+    await review.refresh();
     scheduleAnalyze();
     scheduleCompile();
   };
@@ -274,7 +278,32 @@ async function start() {
     button.onmousedown = (e) => e.preventDefault();
     button.onclick = () => editor.run(button.dataset.cmd);
   }
+  const showReview = (visible) => {
+    for (const node of [$('editor'), $('toolbar')]) node.hidden = visible;
+  };
+  review = createReviewPanel({
+    panel: $('review'),
+    list: $('review-list'),
+    host: $('review-diff'),
+    button: $('review-open'),
+    note: $('review-note'),
+    onApplied: async () => {
+      await editor.syncFromDisk();
+      scheduleAnalyze();
+    },
+    onClose: () => showReview(false),
+    onError: (message) => status($('save-state'), message, Boolean(message)),
+  });
+  $('review-open').onclick = async () => {
+    await editor.save();
+    showReview(true);
+    await review.open();
+  };
+  $('accept-file').onclick = () => review.acceptFile();
+  $('revert-file').onclick = () => review.revertFile();
+  $('review-close').onclick = () => review.close();
   await refreshFiles();
+  await review.refresh();
   setupLayout();
   watchChanges();
 
