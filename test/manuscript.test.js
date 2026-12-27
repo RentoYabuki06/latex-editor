@@ -19,3 +19,9 @@ test('目次は \\input をたどって出現順に並ぶ', async () => {
     ['The C', 'p/main.tex', 4, 2],
   ]);
 });
+
+test('目次は前文の定義と脚注を含めない', async () => {
+  const source = '\\renewenvironment{x}{\\section*{参考文献}}{}\n\\begin{document}\n\\section{手法\\footnotemark[1]}';
+  const { outline } = await analyze('main.tex', async () => source);
+  assert.deepEqual(outline.map((o) => o.title), ['手法']);
+});

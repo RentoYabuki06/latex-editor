@@ -34,13 +34,18 @@ export async function analyze(main, read) {
     count += countText(source);
     const pattern = /\\(part|chapter|section|subsection|subsubsection)\*?\s*(?:\[[^\]]*\])?\{((?:[^{}]|\{[^{}]*\})*)\}|\\(?:input|include)\{([^}]+)\}/g;
     const code = source.split('\n').map(stripComments);
+    // 前文にある定義内の \section は、目次に含めない。
+    const bodyStart = code.findIndex((line) => line.includes('\\begin{document}'));
     for (const [index, line] of code.entries()) {
+      if (index < bodyStart) continue;
       for (const [, command, title, child] of line.matchAll(pattern)) {
         if (child) {
           const file = child.trim().replace(/^\.\//, '');
           await visit(base + (/\.[a-z]+$/i.test(file) ? file : `${file}.tex`));
         } else {
-          const plain = title.replace(/\\[a-zA-Z]+\*?|[{}$]/g, '').trim();
+          const plain = title
+            .replace(/\\(footnote(mark|text)?|thanks|label)(\[[^\]]*\])?(\{(?:[^{}]|\{[^{}]*\})*\})?/g, '')
+            .replace(/\\[a-zA-Z]+\*?|[{}$]/g, '').trim();
           outline.push({ path, line: index + 1, level: LEVELS[command], title: plain });
         }
       }
