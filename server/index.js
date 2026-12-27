@@ -6,7 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import pty from 'node-pty';
 import { WebSocketServer } from 'ws';
-import { compile, pdfPath, texEnv } from './compile.js';
+import { compile, pdfPath, sourceAt, texEnv } from './compile.js';
 import { createReview } from './review.js';
 import { HttpError, isIgnored, listFiles, readText, resolveInside, writeText } from './project.js';
 
@@ -87,6 +87,11 @@ async function api(req, res, url) {
     const job = compiling.then(() => compile(root, main, { force }));
     compiling = job.catch(() => {});
     return send(await job);
+  }
+  if (route === 'GET /api/synctex') {
+    const number = (name) => Number(url.searchParams.get(name) ?? NaN);
+    const position = { page: number('page'), x: number('x'), y: number('y') };
+    return send(await sourceAt(root, url.searchParams.get('main') ?? '', position));
   }
   if (route === 'GET /api/pdf') {
     const file = await resolveInside(root, pdfPath(url.searchParams.get('main') ?? ''));

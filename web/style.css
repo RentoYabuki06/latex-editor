@@ -84,6 +84,7 @@ aside nav button span { overflow: hidden; text-overflow: ellipsis; }
 #editor { flex: 1; min-height: 0; }
 .cm-editor { height: 100%; font-size: 13.5px; }
 .cm-editor.cm-focused { outline: none; }
+#editor .cm-line.cm-flash { background: #ffe58a; }
 #problems { border-top: 1px solid var(--line); max-height: 40%; overflow: auto; flex: none; }
 #problems summary { padding: 7px 12px; cursor: pointer; position: sticky; top: 0; background: var(--surface); color: var(--muted); }
 .badge { background: #d92d20; color: #fff; border-radius: 999px; padding: 0 7px; font-size: 11px; }
@@ -103,7 +104,7 @@ aside nav button span { overflow: hidden; text-overflow: ellipsis; }
 #preview-pane .bar .pill { flex: none; max-width: 40%; }
 .review-actions button { padding: 4px 12px; }
 #pages { flex: 1; overflow: auto; padding: 20px; }
-#pages canvas { display: block; margin: 0 auto 18px; background: #fff; box-shadow: 0 1px 3px rgb(20 35 43 / .12), 0 8px 24px rgb(20 35 43 / .1); }
+#pages canvas { cursor: text; display: block; margin: 0 auto 18px; background: #fff; box-shadow: 0 1px 3px rgb(20 35 43 / .12), 0 8px 24px rgb(20 35 43 / .1); }
 .empty { max-width: 320px; margin: 18vh auto 0; text-align: center; color: var(--muted); }
 .empty strong { display: block; color: var(--ink); font-size: 15px; margin-bottom: 6px; }
 

@@ -1,12 +1,13 @@
 import * as pdfjs from 'pdfjs-dist';
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import { api } from './api.js';
+import { textAt } from './locate.js';
 
 pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
 
 const EMPTY = '<div class="empty"><strong>ここに論文が現れます</strong>「コンパイル」を押すと PDF を作ります。</div>';
 
-export function createPreview(container, { onPage, onZoom }) {
+export function createPreview(container, { onPage, onZoom, onPick }) {
   let data = null;
   let zoom = 1;
   let latest = 0;
@@ -37,6 +38,20 @@ export function createPreview(container, { onPage, onZoom }) {
         canvas.height = viewport.height;
         canvas.style.width = `${width}px`;
         await page.render({ canvas, viewport }).promise;
+        // クリックした場所の文字を調べられるように、文字の位置を左上原点の pt で持たせる。
+        const base = page.getViewport({ scale: 1 });
+        const content = await page.getTextContent();
+        canvas.page = {
+          number: n,
+          width: base.width,
+          items: content.items
+            .filter((item) => item.str && item.width > 0)
+            .map((item) => {
+              const [x, y] = base.convertToViewportPoint(item.transform[4], item.transform[5]);
+              return { str: item.str, x, y, width: item.width, height: item.height || Math.abs(item.transform[3]) };
+            }),
+        };
+        canvas.title = 'クリックで原稿の該当箇所へ移動';
         pages.push(canvas);
       }
       // 描き終えてから入れ替えて、読んでいた位置を保つ。
@@ -59,6 +74,15 @@ export function createPreview(container, { onPage, onZoom }) {
   }
 
   container.addEventListener('scroll', report);
+  container.addEventListener('click', (event) => {
+    const canvas = event.target.closest('canvas');
+    if (!canvas?.page) return;
+    const box = canvas.getBoundingClientRect();
+    const scale = canvas.page.width / box.width;
+    const x = (event.clientX - box.left) * scale;
+    const y = (event.clientY - box.top) * scale;
+    onPick({ page: canvas.page.number, x, y, word: textAt(canvas.page.items, x, y) });
+  });
   let timer;
   new ResizeObserver(() => {
     clearTimeout(timer);

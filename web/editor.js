@@ -3,14 +3,31 @@ import { snippet } from '@codemirror/autocomplete';
 import { indentWithTab, redo, undo } from '@codemirror/commands';
 import { StreamLanguage, syntaxHighlighting } from '@codemirror/language';
 import { stex } from '@codemirror/legacy-modes/mode/stex';
-import { Annotation, EditorState } from '@codemirror/state';
-import { EditorView, keymap } from '@codemirror/view';
+import { Annotation, EditorState, StateEffect, StateField } from '@codemirror/state';
+import { Decoration, EditorView, keymap } from '@codemirror/view';
 import { basicSetup } from 'codemirror';
 import { api } from './api.js';
 import { highlight, theme } from './theme.js';
 
 const external = Annotation.define();
 const SAVE_DELAY_MS = 800;
+
+// 移動先の行を一時的に強調する。
+const setFlash = StateEffect.define();
+const flash = StateField.define({
+  create: () => Decoration.none,
+  update(value, tr) {
+    for (const effect of tr.effects) {
+      if (effect.is(setFlash)) {
+        return effect.value === null
+          ? Decoration.none
+          : Decoration.set([Decoration.line({ class: 'cm-flash' }).range(effect.value)]);
+      }
+    }
+    return value.map(tr.changes);
+  },
+  provide: (field) => EditorView.decorations.from(field),
+});
 
 // ツールバーで挿入する雛形。${} の位置にカーソルが移り、選択中の文字列は最初の位置に入る。
 const SNIPPETS = {
@@ -38,6 +55,7 @@ export function createEditor(parent, { onStatus, onConflict, onSaved, onCompileK
     basicSetup,
     StreamLanguage.define(stex),
     theme,
+    flash,
     syntaxHighlighting(highlight),
     EditorView.lineWrapping,
     keymap.of([indentWithTab, { key: 'Mod-s', preventDefault: true, run: () => (onCompileKey(), true) }]),
@@ -150,10 +168,17 @@ export function createEditor(parent, { onStatus, onConflict, onSaved, onCompileK
     await save();
   }
 
-  function goToLine(line) {
-    const at = view.state.doc.line(Math.min(Math.max(line, 1), view.state.doc.lines)).from;
-    view.dispatch({ selection: { anchor: at }, effects: EditorView.scrollIntoView(at, { y: 'center' }) });
+  let flashTimer;
+  function goToLine(line, column = 0) {
+    const target = view.state.doc.line(Math.min(Math.max(line, 1), view.state.doc.lines));
+    const at = target.from + Math.min(column, target.length);
+    view.dispatch({
+      selection: { anchor: at },
+      effects: [EditorView.scrollIntoView(at, { y: 'center' }), setFlash.of(target.from)],
+    });
     view.focus();
+    clearTimeout(flashTimer);
+    flashTimer = setTimeout(() => view.dispatch({ effects: setFlash.of(null) }), 1200);
   }
 
   function run(name) {

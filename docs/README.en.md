@@ -13,6 +13,7 @@ The user interface is currently in Japanese only.
 - **Bring your own AI** — Claude Code, Codex or Antigravity CLI starts inside the window, in your manuscript folder, with your existing login and settings.
 - **Review before you keep** — accept or revert each change.
 - **Faster requests** — select text, press a button, and get a request with the file name and line numbers filled in. Nothing is sent until you press Return.
+- **Click the PDF to edit** — click a sentence in the preview to jump to that spot in the source.
 - **See your progress** — manuscript length, goal and today's increase (Japanese characters plus English words).
 - **Japanese and English** — picks pdfLaTeX, LuaLaTeX, XeLaTeX, upLaTeX or pLaTeX from the source.
 

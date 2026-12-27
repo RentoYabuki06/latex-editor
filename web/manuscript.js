@@ -53,5 +53,5 @@ export async function analyze(main, read) {
   }
 
   await visit(main);
-  return { outline, count };
+  return { outline, count, files: [...seen] };
 }

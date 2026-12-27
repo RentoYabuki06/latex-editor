@@ -2,6 +2,7 @@ import './style.css';
 import { api, socket } from './api.js';
 import { createEditor } from './editor.js';
 import { icon, mountIcons } from './icons.js';
+import { locate } from './locate.js';
 import { analyze } from './manuscript.js';
 import { createPreview } from './preview.js';
 import { createReviewPanel } from './review.js';
@@ -23,6 +24,7 @@ let review;
 const preview = createPreview($('pages'), {
   onPage: (text) => ($('page-info').textContent = text),
   onZoom: (text) => ($('zoom-fit').textContent = text),
+  onPick: (position) => jumpFromPdf(position),
 });
 const editor = createEditor($('editor'), {
   onStatus: (message, isError) => status($('save-state'), message, isError),
@@ -92,6 +94,26 @@ async function jump(path, line) {
   if (editor.path === path) editor.goToLine(line);
 }
 
+async function jumpFromPdf({ page, x, y, word }) {
+  const query = new URLSearchParams({ main: $('main-file').value, page, x: x.toFixed(2), y: y.toFixed(2) });
+  let source;
+  try {
+    source = await api(`/api/synctex?${query}`);
+  } catch (err) {
+    return status($('save-state'), err.message, true);
+  }
+  const target = word ? locate(await manuscriptLines(source.file), source, word.text, word.index) : { ...source, column: 0 };
+  await openFile(target.file);
+  if (editor.path === target.file) editor.goToLine(target.line, target.column);
+}
+
+// 原稿を構成するファイルの内容を、行に分けて返す。
+async function manuscriptLines(file) {
+  const paths = new Set([file, ...manuscriptFiles]);
+  const entries = await Promise.all([...paths].map(async (path) => [path, (await readSource(path))?.split('\n') ?? []]));
+  return new Map(entries);
+}
+
 async function openFile(path) {
   if (!$('review').hidden) review.close();
   try {
@@ -115,6 +137,18 @@ function updateTarget() {
 let analyzeTimer;
 let analyzeRun = 0;
 let count = 0;
+let manuscriptFiles = [];
+
+// 開いているファイルは画面上の内容を、それ以外は保存済みの内容を返す。
+async function readSource(path) {
+  return (
+    editor.textOf(path) ??
+    api(`/api/file?path=${encodeURIComponent(path)}`).then(
+      (file) => file.content,
+      () => null,
+    )
+  );
+}
 
 function scheduleAnalyze() {
   clearTimeout(analyzeTimer);
@@ -125,14 +159,9 @@ async function runAnalyze() {
   const main = $('main-file').value;
   if (!main) return;
   const run = ++analyzeRun;
-  const read = async (path) =>
-    editor.textOf(path) ??
-    api(`/api/file?path=${encodeURIComponent(path)}`).then(
-      (file) => file.content,
-      () => null,
-    );
-  const result = await analyze(main, read);
+  const result = await analyze(main, readSource);
   if (run !== analyzeRun) return;
+  manuscriptFiles = result.files;
   count = result.count;
   showProgress();
   $('outline').replaceChildren(

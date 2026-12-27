@@ -1,8 +1,8 @@
 // latexmk (必要な回数だけ TeX を実行する道具) を呼び出して PDF を作る。
-import { spawn } from 'node:child_process';
+import { execFile, spawn } from 'node:child_process';
 import { existsSync, promises as fs } from 'node:fs';
 import path from 'node:path';
-import { BUILD_DIR, resolveInside } from './project.js';
+import { BUILD_DIR, HttpError, isIgnored, resolveInside } from './project.js';
 
 const TIMEOUT_MS = 180_000;
 
@@ -124,4 +124,23 @@ export async function compile(root, main, { force = false } = {}) {
 export function pdfPath(main) {
   const name = path.posix.basename(main).replace(/\.tex$/i, '.pdf');
   return path.posix.join(path.posix.dirname(main), BUILD_DIR, name);
+}
+
+// PDF 上の位置 (ページと、左上からの pt) に対応する原稿のファイルと行を返す。
+export async function sourceAt(root, main, { page, x, y }) {
+  if (![page, x, y].every(Number.isFinite)) throw new HttpError(400, '位置が指定されていません');
+  const pdf = await resolveInside(root, pdfPath(main));
+  const cwd = path.dirname(await resolveInside(root, main));
+  const output = await new Promise((resolve) => {
+    execFile('synctex', ['edit', '-o', `${page}:${x}:${y}:${pdf}`], { env: texEnv(), timeout: 10_000 }, (err, stdout) =>
+      resolve(err ? '' : stdout),
+    );
+  });
+  const input = output.match(/^Input:(.*)$/m)?.[1];
+  const line = Number(output.match(/^Line:(\d+)$/m)?.[1]);
+  if (!input || !line) throw new HttpError(404, 'この位置に対応する原稿が見つかりません');
+  const file = path.relative(root, path.resolve(cwd, input)).split(path.sep).join('/');
+  // TeX 本体のファイルや自動生成ファイル (参考文献の .bbl など) は編集対象にしない。
+  if (file.startsWith('..') || isIgnored(file)) throw new HttpError(404, 'この部分は自動生成のため、原稿に対応する行がありません');
+  return { file, line };
 }
