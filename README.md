@@ -45,6 +45,7 @@ npm start -- /path/to/原稿フォルダ
 ## コンパイルの方式
 
 原稿の先頭の指定や文書クラスから、pdfLaTeX、LuaLaTeX、XeLaTeX、upLaTeX、pLaTeX を選びます。
+`fontspec`、`xeCJK`、XeTeX 専用の命令を使う原稿は XeLaTeX になります。
 指定したいときは、メインファイルの先頭に次の行を書きます。
 
 ```tex

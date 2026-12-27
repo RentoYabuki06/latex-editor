@@ -19,8 +19,10 @@ export function detectEngine(source) {
   if (/luatexja/.test(code)) return 'lualatex';
   if (/uplatex/.test(options) || /^uj/.test(name)) return 'uplatex';
   if (/^(j|tj)(article|report|book|s(article|report|book))$/.test(name) || /platex/.test(options)) return 'platex';
-  if (/\\usepackage(\[[^\]]*\])?\{(fontspec|xeCJK)\}/.test(code)) {
-    return /xeCJK/.test(code) ? 'xelatex' : 'lualatex';
+  if (/\\directlua\b/.test(code)) return 'lualatex';
+  // XeTeX 専用の命令 (\XeTeXcharclass など) と、フォントを指定するパッケージは XeLaTeX で組む。
+  if (/\\XeTeX[a-z]+/.test(code) || /\\usepackage\s*(\[[^\]]*\])?\s*\{[^}]*\b(fontspec|xeCJK)\b[^}]*\}/.test(code)) {
+    return 'xelatex';
   }
   if (/[\u3040-\u30ff\u4e00-\u9fff]/.test(code)) return 'lualatex';
   return 'pdflatex';

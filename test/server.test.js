@@ -16,6 +16,9 @@ test('原稿からエンジンを判定する', () => {
   assert.equal(detectEngine('\\documentclass{jarticle}'), 'platex');
   assert.equal(detectEngine('\\documentclass{article}\n本文'), 'lualatex');
   assert.equal(detectEngine('\\documentclass{article}\n% 日本語のコメント'), 'pdflatex');
+  assert.equal(detectEngine('\\documentclass{article}\n\\usepackage{xcolor,fontspec}\n本文'), 'xelatex');
+  assert.equal(detectEngine('\\documentclass{article}\n\\XeTeXlinebreaklocale "ja"\n本文'), 'xelatex');
+  assert.equal(detectEngine('\\documentclass{article}\n\\usepackage{fontspec}\n\\directlua{}'), 'lualatex');
   assert.equal(detectEngine('% !TEX program = xelatex\n\\documentclass{article}'), 'xelatex');
 });
 
