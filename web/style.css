@@ -100,7 +100,8 @@ aside nav button span { overflow: hidden; text-overflow: ellipsis; }
 .switch input:checked + span { background: var(--green); }
 .switch input:checked + span::after { transform: translateX(12px); }
 .switch input:focus-visible + span { outline: 2px solid var(--green); outline-offset: 2px; }
-#preview-pane .bar .pill { min-width: 0; }
+#preview-pane .bar .pill { flex: none; max-width: 40%; }
+.review-actions button { padding: 4px 12px; }
 #pages { flex: 1; overflow: auto; padding: 20px; }
 #pages canvas { display: block; margin: 0 auto 18px; background: #fff; box-shadow: 0 1px 3px rgb(20 35 43 / .12), 0 8px 24px rgb(20 35 43 / .1); }
 .empty { max-width: 320px; margin: 18vh auto 0; text-align: center; color: var(--muted); }

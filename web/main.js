@@ -54,7 +54,7 @@ async function compileNow(force) {
     await editor.save();
     status($('status'), 'コンパイル中…');
     const result = await api('/api/compile', { method: 'POST', body: { main, force } });
-    status($('status'), result.ok ? '✓ 更新しました' : 'エラーがあります', !result.ok);
+    status($('status'), result.ok ? '✓ 完了' : 'エラーがあります', !result.ok);
     $('status').title = result.engine;
     showProblems(result);
     await preview.show(main);
