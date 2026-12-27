@@ -1,0 +1,23 @@
+\section{UCB1 方策}
+UCB1 は，各選択肢の平均報酬に，試行の少なさに応じた上乗せを加えて比べる
+\cite{auer2002}．時刻 $t$ では，次の値が最大の選択肢 $i$ を選ぶ．
+\begin{equation}
+  \mathrm{UCB}_i(t) = \bar{x}_i + \sqrt{\frac{2 \ln t}{n_i}} .
+  \label{eq:ucb}
+\end{equation}
+ここで $\bar{x}_i$ は選択肢 $i$ の平均報酬，$n_i$ はそれまでに選んだ回数である．
+
+\subsection{上乗せの大きさ}
+式~\eqref{eq:ucb} の第 2 項は，選んだ回数が増えるほど小さくなる
+（図~\ref{fig:bonus}）．
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[width=0.68\linewidth,height=44mm,domain=1:100,samples=200,
+      xlabel={選んだ回数 $n_i$},ylabel={上乗せ},grid=major]
+      \addplot[very thick,color=teal] {sqrt(2*ln(100)/x)};
+    \end{axis}
+  \end{tikzpicture}
+  \caption{$t = 100$ のときの上乗せ $\sqrt{2\ln t / n_i}$}
+  \label{fig:bonus}
+\end{figure}

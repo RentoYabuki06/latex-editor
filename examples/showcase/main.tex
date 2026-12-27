@@ -1,0 +1,25 @@
+% !TEX program = lualatex
+\documentclass[a4paper,11pt]{ltjsarticle}
+\usepackage{amsmath,amssymb,pgfplots}
+\usepackage[margin=24mm]{geometry}
+\pgfplotsset{compat=1.18}
+\title{探索と活用の両立\\[2pt]{\large 多腕バンディット問題と UCB1 の考え方}}
+\author{見本 太郎（サンプル原稿）}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+限られた回数の試行で報酬の合計を大きくするには，未知の選択肢を試すことと，
+良さそうな選択肢を選び続けることの両立が必要になる．
+本稿では，この問題に対する代表的な方策である UCB1 の考え方を紹介する．
+\end{abstract}
+
+\input{sections/introduction}
+\input{sections/method}
+
+\begin{thebibliography}{1}
+\bibitem{auer2002} P. Auer, N. Cesa-Bianchi, and P. Fischer,
+``Finite-time analysis of the multiarmed bandit problem,''
+\textit{Machine Learning}, vol.~47, pp.~235--256, 2002.
+\end{thebibliography}
+\end{document}
