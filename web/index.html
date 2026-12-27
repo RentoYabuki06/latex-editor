@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LaTeX Editor</title>
+</head>
+<body>
+  <header>
+    <div class="brand"><span class="mark" data-icon="nib"></span><span id="project"></span></div>
+    <button class="ghost" id="toggle-side" data-icon="sidebar" title="サイドバーを開閉"></button>
+    <div class="spacer"></div>
+    <button class="progress" id="progress" title="クリックして目標を変更">
+      <span class="ring" id="ring"></span>
+      <span><b id="count">0</b><small id="goal"></small></span>
+      <span class="today" id="today"></span>
+    </button>
+    <button class="ghost text" id="toggle-ai" data-icon="chat">AI</button>
+  </header>
+
+  <main>
+    <aside id="sidebar">
+      <label class="field">メインファイル <select id="main-file"></select></label>
+      <h2>ファイル</h2>
+      <nav id="files"></nav>
+      <h2>目次</h2>
+      <nav id="outline"></nav>
+    </aside>
+
+    <section id="editor-pane">
+      <div class="bar">
+        <span class="file-tab" data-icon="file"><span id="file-name"></span></span>
+        <span class="pill" id="save-state"></span>
+      </div>
+      <div class="toolbar" id="toolbar">
+        <button data-cmd="undo" data-icon="undo" title="元に戻す"></button>
+        <button data-cmd="redo" data-icon="redo" title="やり直す"></button>
+        <i></i>
+        <button data-cmd="section" title="節の見出し">§</button>
+        <button data-cmd="bold" title="太字"><b>B</b></button>
+        <button data-cmd="italic" title="斜体"><em>I</em></button>
+        <i></i>
+        <button data-cmd="math" title="文中の数式">∑</button>
+        <button data-cmd="equation" title="番号つきの数式">(1)</button>
+        <button data-cmd="itemize" data-icon="list" title="箇条書き"></button>
+        <button data-cmd="figure" data-icon="image" title="図"></button>
+        <i></i>
+        <button data-cmd="cite" title="文献の引用">cite</button>
+        <button data-cmd="ref" title="図表や式の参照">ref</button>
+      </div>
+      <div id="conflict" hidden>
+        <span>保存前の編集があるうちに、このファイルが外部 (AI など) でも変更されました。</span>
+        <button id="take-disk">外部の内容を読み込む</button>
+        <button id="keep-mine">自分の内容で上書き</button>
+      </div>
+      <div id="editor"></div>
+      <details id="problems"><summary>コンパイル結果 <span class="badge" id="error-count" hidden></span></summary><ul id="errors"></ul><pre id="log"></pre></details>
+    </section>
+
+    <div class="splitter" data-var="--preview" data-target="preview-pane"></div>
+
+    <section id="preview-pane">
+      <div class="bar">
+        <button class="primary" id="compile" data-icon="play" title="Cmd+S">コンパイル</button>
+        <label class="switch" title="変更のたびに自動でコンパイル"><input type="checkbox" id="auto" checked><span></span>自動</label>
+        <span class="pill" id="status"></span>
+        <div class="spacer"></div>
+        <span class="muted" id="page-info"></span>
+        <button class="ghost" id="zoom-out" data-icon="minus" title="縮小"></button>
+        <button class="ghost text" id="zoom-fit" title="幅に合わせる">100%</button>
+        <button class="ghost" id="zoom-in" data-icon="plus" title="拡大"></button>
+        <button class="ghost" id="download" data-icon="download" title="PDF を保存"></button>
+      </div>
+      <div id="pages"></div>
+    </section>
+
+    <div class="splitter" data-var="--term" data-target="term-pane"></div>
+
+    <section id="term-pane">
+      <div class="bar" id="term-bar"><div id="tabs"></div><div id="new-term"></div></div>
+      <div id="terms">
+        <div id="welcome">
+          <span class="mark large" data-icon="nib"></span>
+          <h3>AI と一緒に書き始める</h3>
+          <p>相手を選ぶと、この原稿フォルダで起動します。</p>
+          <div id="agent-cards"></div>
+        </div>
+      </div>
+      <div id="prompts" hidden>
+        <span class="muted" id="target"></span>
+        <div>
+          <button data-prompt="を、意味を変えずに学術論文らしい表現へ推敲してください。">推敲する</button>
+          <button data-prompt="の論理の飛躍や根拠の不足を指摘してください。まだ書き換えないでください。">論理を点検</button>
+          <button data-prompt="を英語の学術論文の文章に翻訳してください。">英訳する</button>
+          <button data-prompt="の続きの構成案を箇条書きで提案してください。まだ書き換えないでください。">続きを相談</button>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
